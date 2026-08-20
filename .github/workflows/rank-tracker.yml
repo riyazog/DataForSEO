@@ -1,0 +1,30 @@
+name: Weekly Rank Tracker
+
+on:
+  schedule:
+    # Runs every Monday at 6:00 AM UTC (~11:30 AM IST)
+    - cron: "0 6 * * 1"
+  workflow_dispatch: {}   # allows manual runs from the Actions tab
+
+jobs:
+  track-rankings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run rank tracker
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_CX: ${{ secrets.GOOGLE_CX }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python rank_tracker.py
